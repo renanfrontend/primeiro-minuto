@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Primeiro Minuto — RA Labs</title><meta name="description" content="Ritual de 60 segundos: gratidão, oração e foco antes do celular."><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#071527;color:#eaf6ff;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(800px 500px at 50% -10%,#0e3a5c,#071527)}
+main{width:min(560px,100%);text-align:center}.logo{color:#22d3ee;font-weight:800;letter-spacing:.18em}h1{font-size:clamp(2.4rem,9vw,4rem);margin:.2em 0}.sub{color:#a9c6dc;line-height:1.6}
+.card{background:#0b2138cc;border:1px solid #22d3ee44;border-radius:28px;padding:28px;margin:24px 0;box-shadow:0 24px 60px #0008}
+#timer{font-size:5rem;font-weight:800;color:#22d3ee;font-variant-numeric:tabular-nums}#step{font-size:1.35rem;font-weight:700;min-height:2em}#hint{color:#a9c6dc;min-height:3em;line-height:1.5}
+.bar{height:10px;background:#12334f;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#22d3ee;transition:width .3s}
+button{background:#22d3ee;color:#042033;border:0;border-radius:99px;padding:16px 34px;font-size:1.05rem;font-weight:800;cursor:pointer;margin:6px}button.ghost{background:transparent;color:#22d3ee;border:1px solid #22d3ee}
+.verse{font-style:italic;color:#d8f4ff;line-height:1.7}.streak{font-size:1.1rem}footer{color:#7fa3bd;font-size:.9rem;margin-top:18px}a{color:#22d3ee}
+</style></head><body><main><div class="logo">RA LABS</div><h1>Primeiro Minuto</h1><p class="sub">Antes do celular, um minuto pra você: gratidão, oração e foco pra começar o dia — ou virar o ano — do jeito certo.</p>
+<section class="card"><div id="timer">1:00</div><div class="bar"><i id="fill"></i></div><p id="step">Pronto pra começar?</p><p id="hint">Deixe o celular de lado. Respire fundo e aperte começar.</p>
+<button id="start">Começar meu minuto</button><button id="reset" class="ghost">Reiniciar</button>
+<p class="streak">🔥 Sequência: <b id="streak">0</b> dia(s)</p></section>
+<section class="card"><p class="verse" id="verse"></p><p id="ref" style="color:#22d3ee;font-weight:700"></p></section>
+<footer>Feito por <a href="https://renanaugusto.com.br">RA Labs</a> · @renanaugusto.labs</footer></main>
+<script>
+const verses=[["Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele.","Salmos 118:24"],["Aquietai-vos e sabei que eu sou Deus.","Salmos 46:10"],["Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará.","Salmos 37:5"],["As misericórdias do Senhor se renovam a cada manhã.","Lamentações 3:22-23"],["Buscai primeiro o Reino de Deus e a sua justiça.","Mateus 6:33"],["O coração alegre aformoseia o rosto.","Provérbios 15:13"],["Sede fortes e corajosos... o Senhor é contigo.","Josué 1:9"]];
+const day=new Date();const v=verses[(day.getDate()+day.getMonth()*31)%verses.length];
+verse.textContent='“'+v[0]+'”';ref.textContent=v[1];
+const steps=[[60,"Respire","Inspire devagar... solte. Só você e esse minuto."],[45,"Gratidão","Pense em 3 coisas pelas quais você é grato hoje."],[30,"Oração","Fale com Deus do seu jeito. Entregue o dia a Ele."],[15,"Foco","Qual é a UMA coisa mais importante de hoje? Visualize feita."],[0,"Pronto 🙏","Agora sim: pegue o celular. O dia começou por você."]];
+let left=60,int=null;
+function show(){timer.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");fill.style.width=((60-left)/60*100)+"%";const s=steps.find(s=>left<=s[0]&&left>s[0]-15)||steps[4];step.textContent=s[1];hint.textContent=s[2]}
+function streak(){const today=new Date().toDateString();let d=JSON.parse(localStorage.getItem("pm")||'{"n":0,"last":""}');
+ if(d.last!==today){const y=new Date(Date.now()-864e5).toDateString();d.n=d.last===y?d.n+1:1;d.last=today;localStorage.setItem("pm",JSON.stringify(d))}return d.n}
+document.getElementById("streak").textContent=JSON.parse(localStorage.getItem("pm")||'{"n":0}').n;
+start.onclick=()=>{if(int)return;start.textContent="Respirando...";int=setInterval(()=>{left--;show();if(left<=0){clearInterval(int);int=null;start.textContent="Fazer de novo";left=60;document.getElementById("streak").textContent=streak();navigator.vibrate&&navigator.vibrate(200)}},1000)};
+reset.onclick=()=>{clearInterval(int);int=null;left=60;start.textContent="Começar meu minuto";show()};show();
+</script></body></html>
